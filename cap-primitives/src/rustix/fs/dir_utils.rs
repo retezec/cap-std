@@ -125,7 +125,6 @@ pub(crate) const fn target_o_path() -> OFlags {
         target_os = "android",
         target_os = "emscripten",
         target_os = "freebsd",
-        target_os = "fuchsia",
         target_os = "linux",
         target_os = "redox",
     ))]
@@ -145,6 +144,9 @@ pub(crate) const fn target_o_path() -> OFlags {
         target_os = "wasi",
         target_os = "illumos",
         target_os = "solaris",
+        // Fuchsia has `O_PATH`, but cannot `openat` relative to a handle
+        // opened with it (ENOTSUP), so anything nested below fails.
+        target_os = "fuchsia",
     ))]
     {
         OFlags::empty()
