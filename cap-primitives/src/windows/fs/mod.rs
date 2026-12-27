@@ -85,4 +85,21 @@ pub(crate) fn file_path(file: &std::fs::File) -> Option<std::path::PathBuf> {
     get_path::get_path(file).ok()
 }
 
+/// Returns an error if `path` contains a `:` anywhere. Taken from
+/// wasmtime-wasi's copy of this code (RUSTSEC-2026-0587).
+///
+/// This must be called on every path that is resolved relative to a
+/// directory handle before it's handed to the OS.
+///
+/// `:` is not allowed in a Windows file name: it is part of a drive prefix, as
+/// in `C:foo`, or names an alternate data stream, as in `file:stream`. Path
+/// resolution assumes that a `Normal` component is still `Normal` when it is
+/// parsed alone, which is false for the `C:foo` in `./C:foo`.
+pub(crate) fn check_no_colon(path: &std::path::Path) -> std::io::Result<()> {
+    if path.as_os_str().as_encoded_bytes().contains(&b':') {
+        return Err(errors::invalid_name());
+    }
+    Ok(())
+}
+
 pub(super) use oflags::*;

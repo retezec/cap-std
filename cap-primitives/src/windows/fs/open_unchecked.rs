@@ -3,7 +3,7 @@
 #![allow(unsafe_code)]
 
 use super::create_file_at_w::CreateFileAtW;
-use super::{open_options_to_std, prepare_open_options_for_open};
+use super::{check_no_colon, open_options_to_std, prepare_open_options_for_open};
 use crate::fs::{
     errors, file_path, get_access_mode, get_creation_mode, get_flags_and_attributes,
     FollowSymlinks, OpenOptions, OpenUncheckedError, SymlinkKind,
@@ -46,6 +46,8 @@ pub(crate) fn open_unchecked(
 // `CreateFileW`.
 
 fn open_at(start: &fs::File, path: &Path, opts: &OpenOptions) -> io::Result<fs::File> {
+    check_no_colon(path)?;
+
     let mut dir = start.as_raw_handle() as HANDLE;
 
     // `PathCchCanonicalizeEx` and friends don't seem to work with relative
