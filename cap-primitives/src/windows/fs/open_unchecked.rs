@@ -75,7 +75,16 @@ fn open_at(start: &fs::File, path: &Path, opts: &OpenOptions) -> io::Result<fs::
                     if dir == 0 as HANDLE {
                         return Err(io::Error::from_raw_os_error(ERROR_ACCESS_DENIED as _));
                     }
-                    rebuilt = match file_path(start) {
+                    // A bare parent lookup only pops a component. Keep the
+                    // extended path from Windows so CreateFileW can open a
+                    // parent longer than MAX_PATH. Other lookups can still
+                    // have relative components to join.
+                    let base = if path.as_os_str() == ".." {
+                        winx::file::get_file_path(start).ok()
+                    } else {
+                        file_path(start)
+                    };
+                    rebuilt = match base {
                         Some(path) => path,
                         None => {
                             return Err(io::Error::from_raw_os_error(ERROR_ACCESS_DENIED as _));
